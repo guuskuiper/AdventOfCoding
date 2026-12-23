@@ -1,0 +1,12 @@
+using System.Threading.Tasks;
+using Xunit;
+using Xunit.Abstractions;
+
+namespace AdventOfCode.Test.Solutions;
+
+public class Year2026DaySolutionTest : YearTests
+{
+    public Year2026DaySolutionTest(ITestOutputHelper testOutputHelper) : base(2026, testOutputHelper) {}
+    
+    [Fact] public Task Day01() => AssertDayAsync("225441216", "62025920");
+}

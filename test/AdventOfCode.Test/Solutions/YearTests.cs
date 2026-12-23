@@ -22,7 +22,7 @@ public abstract class YearTests
         _testOutputHelper = testOutputHelper;
     }
     
-    protected Task AssertDay(string expectedA, string expectedB, [CallerMemberName] string callerName = "")
+    protected void AssertDay(string expectedA, string expectedB, [CallerMemberName] string callerName = "")
     {
         string day = callerName.Substring(Prefix.Length);
         int dayNumber = int.Parse(day);
@@ -45,7 +45,6 @@ public abstract class YearTests
                 Assert.Equal(expectedA + "\n" + expectedB, solution);
             }
         }
-        return Task.CompletedTask;
     }
     
     protected async Task AssertDayAsync(string expectedA, string expectedB, [CallerMemberName] string callerName = "")

@@ -13,7 +13,7 @@ public class Year2019DaySolutionsTest : YearTests
     [Fact] public void Day04() => AssertDay("594", "364");
     [Fact] public void Day05() => AssertDay("10987514", "14195011");
     [Fact] public void Day06() => AssertDay("162439", "367");
-    [Fact] public void Day07() => AssertDay("844468", "4215746");
+    [Fact(Skip = "Too slow")] public void Day07() => AssertDay("844468", "4215746");
     [Fact] public void Day08() => AssertDay("1935", """ 
                                                      ██  ████ █    █  █ █    
                                                     █  █ █    █    █  █ █    

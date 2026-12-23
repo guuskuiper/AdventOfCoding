@@ -114,13 +114,13 @@ public static class DayGenerator
         }
     }
 
-    public static async Task CreateDirectoriesPerDay(int year, bool force = false)
+    public static async Task CreateDirectoriesPerDay(int year, int dayCount = 12, bool force = false)
     {
         string yearString = $"Year{year}";
         var sourcePath = GetSourceFilePathName();
         var root = Path.GetDirectoryName(sourcePath);
         Console.WriteLine($"Current: {root}");
-        foreach (var day in Enumerable.Range(1, 25))
+        foreach (var day in Enumerable.Range(1, dayCount))
         {
             var dayString = $"Day{day:D2}";
             var newDayPath = Path.Combine(root, yearString, dayString);
@@ -148,7 +148,7 @@ namespace AdventOfCode.{{yearString}}.{{dayString}};
 [DayInfo({{year}}, {{day:D2}})]
 public class {{className}} : SolutionAsync
 {
-    public Task<string> RunAsync()
+    public async Task<string> RunAsync()
     {
         string[] input = await this.ReadLinesAsync();
         return "1" + "\n";

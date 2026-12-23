@@ -113,10 +113,10 @@ public class AoCClientTest
     }
     
     [Fact]
-    public string ParseHtml()
+    public void ParseHtml()
     {
         string text = AoCClient.ParseHtml(Html);
-        return text;
+        Assert.NotNull(text);
     }
     
     private static List<string> GetTestJsonFileNames()

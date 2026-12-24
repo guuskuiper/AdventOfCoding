@@ -47,21 +47,22 @@ public class Solution03 : SolutionAsync
                 int maxX = forestGrid.Width - x + 1;
                 int maxY = forestGrid.Height - y + 1;
                 
-                for(int dx = 1; dx <= maxX; dx++)
+                // Skip y = 0, just add non-rotated square results.
+                for(int dy = 1; dy <= maxY; dy++)
                 {
-                    // skip y = 0, just add non-rotated square results.
-                    for(int dy = 1; dy <= maxY; dy++)
+                    // Do some out of grid checks.
+                    if(dy > x)
                     {
-                        // Do some out of grid checks.
+                        break;
+                    }
+
+                    for(int dx = 1; dx <= maxX; dx++)
+                    {
                         if(y + dx + dy > forestGrid.Height)
                         {
                             break;
                         }
 
-                        if(dy > x)
-                        {
-                            break;
-                        }
 
                         if(forestGrid.IsRotatedSquare(start, dx, dy))
                         {
@@ -129,7 +130,6 @@ public class Solution03 : SolutionAsync
                 new Point(start.X + dx - dy, start.Y + dy + dx), // bottom
                 new Point(start.X - dy, start.Y + dx), // left
             ];
-
 
             bool square = true;
             foreach(var pt in points)

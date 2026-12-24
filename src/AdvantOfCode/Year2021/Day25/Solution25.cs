@@ -5,7 +5,7 @@ namespace AdventOfCode.Year2021.Day25;
 [DayInfo(2021, 25)]
 public class Solution25 : Solution
 {
-    private char[,] _map;
+    private char[,] _map = new char[0, 0];
     
     public string Run()
     {

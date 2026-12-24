@@ -91,6 +91,7 @@ public class Solution22 : Solution
                 { Width: 0, Height: 1 } => 'v',
                 { Width: -1, Height: 0 } => '<',
                 { Width: 0, Height: -1 } => '^',
+                _ => throw new ArgumentOutOfRangeException(nameof(d), d, "Unknown direction"),
             };
         }
 

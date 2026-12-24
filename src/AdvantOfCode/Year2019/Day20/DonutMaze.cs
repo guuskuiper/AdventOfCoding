@@ -6,12 +6,12 @@ public class DonutMaze
     private const char EMPTY = '.';
     private const char START = '@';
 
-    private char[,] grid;
+    private char[,] grid = new char[0, 0];
     private int width;
     private int height;
 
-    private Dictionary<string, (int x, int y)> outsidePortals;
-    private Dictionary<string, (int x, int y)> insidePortals;
+    private Dictionary<string, (int x, int y)> outsidePortals = new();
+    private Dictionary<string, (int x, int y)> insidePortals = new();
 
     public DonutMaze(string[] input)
     {
@@ -125,7 +125,7 @@ public class DonutMaze
     {
         public int X;
         public int Y;
-        public Edge Parent;
+        public Edge? Parent;
 
         public Edge(int x, int y)
         {
@@ -156,7 +156,7 @@ public class DonutMaze
         Queue<Edge> queue = new Queue<Edge>();
         queue.Enqueue(new Edge(start.x, start.y));
 
-        Edge currentEdge = null;
+        Edge? currentEdge = null;
         while(queue.Count > 0)
         {
             currentEdge = queue.Dequeue();
@@ -248,7 +248,7 @@ public class DonutMaze
         Queue<EdgeLevel> queue = new Queue<EdgeLevel>();
         queue.Enqueue(new EdgeLevel(start.x, start.y, 0));
 
-        EdgeLevel currentEdge = null;
+        EdgeLevel? currentEdge = null;
         while(queue.Count > 0)
         {
             currentEdge = queue.Dequeue();

@@ -6,7 +6,7 @@ public class Solution08 : Solution
     private int[] digitCount = new int[10];
     private int valueSum = 0;
 
-    private int[] encoding;
+    private int[] encoding = new int[7];
     
     public string Run()
     {

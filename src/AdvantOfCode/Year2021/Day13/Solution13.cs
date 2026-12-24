@@ -10,7 +10,7 @@ public class Solution13 : Solution
     private readonly List<Point> _points = new ();
     private readonly List<Point> _fold = new();
 
-    private bool[,] _paper;
+    private bool[,] _paper = new bool[0, 0];
     private int _sizeX;
     private int _sizeY;
     

@@ -18,7 +18,7 @@ public class Solution04 : Solution
         public bool Mark;
     }
 
-    private List<Board> boards;
+    private List<Board> boards = [];
 
     public string Run()
     {

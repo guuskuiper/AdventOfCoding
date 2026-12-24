@@ -61,8 +61,8 @@ public class Solution07B : Solution
         public readonly int Size;
     }
 
-    private Node _root;
-    private DirNode _currentDir;
+    private Node _root = new DirNode(null, "");
+    private DirNode _currentDir = new DirNode(null, "");
     private Dictionary<Node, int> _nodeSizes = new();
 
     private int RecurseTree(Node node)

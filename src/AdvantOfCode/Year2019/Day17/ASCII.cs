@@ -25,7 +25,7 @@ class ASCII
     private int endX;
     private int endY;
     private Direction robotDirection;
-    private string inputData;
+    private string inputData = string.Empty;
     private int inputCount;
 
     bool mode;

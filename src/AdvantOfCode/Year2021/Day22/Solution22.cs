@@ -71,7 +71,7 @@ public class Solution22 : Solution
     
     private const int OFFSET = 50;
     private bool[,,] _grid = new bool[101, 101, 101];
-    private List<Cube> _cubes;
+    private List<Cube> _cubes = [];
     private long _onCount = 0;
     public string Run()
     {

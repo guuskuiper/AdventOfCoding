@@ -16,8 +16,8 @@ public class Solution24 : Solution
     public class Instruction
     {
         public InstructionType Type { get; set; }
-        public string Arg0 { get; set; }
-        public string Arg1 { get; set; }
+        public string Arg0 { get; set; } = string.Empty;
+        public string? Arg1 { get; set; }
 
         public override string ToString()
         {
@@ -27,14 +27,14 @@ public class Solution24 : Solution
 
     private const int MODEL_SIZE = 14;
     private List<Instruction> _instructions = new();
-    private Instruction[][] _numberChunks;
+    private Instruction[][] _numberChunks = [];
     
     private long w = 0;
     private long x = 0;
     private long y = 0;
     private long z = 0;
 
-    private int[] input;
+    private int[] input = [];
     private int inputPos = 0;
 
     public string Run()
@@ -96,12 +96,13 @@ public class Solution24 : Solution
             InstructionType.Div => a / b,
             InstructionType.Mod => a % b,
             InstructionType.Eql => a == b ? 1 : 0,
+            _ => throw new ArgumentOutOfRangeException(nameof(i.Type), i.Type, "Unknown instruction type"),
         };
         
         SetValue(i.Arg0[0], res);
     }
 
-    private long GetValue(string c)
+    private long GetValue(string? c)
         => c switch
         {
             "w" => w,
@@ -120,6 +121,7 @@ public class Solution24 : Solution
             'x' => x = value,
             'y' => y = value,
             'z' => z = value,
+            _ => throw new ArgumentOutOfRangeException(nameof(c), c, "Unknown register"),
         };
     }
 
@@ -155,5 +157,6 @@ public class Solution24 : Solution
             "div" => InstructionType.Div,
             "mod" => InstructionType.Mod,
             "eql" => InstructionType.Eql,
+            _ => throw new ArgumentOutOfRangeException(nameof(s), s, "Unknown instruction"),
         };
 }

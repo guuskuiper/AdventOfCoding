@@ -23,7 +23,7 @@ public class Orbit
         return currentSum;
     }
 
-    public List<Orbit> PathTo(List<Orbit> current, string target)
+    public List<Orbit>? PathTo(List<Orbit> current, string target)
     {
         var newList = new List<Orbit> (current);
         newList.Add(this);
@@ -106,6 +106,9 @@ public class Orbits
         var start = CurrentOrbits["COM"];
         var toFrom = start.PathTo(new List<Orbit> (), from);
         var toTo = start.PathTo(new List<Orbit> (), to);
+
+        if (toFrom is null || toTo is null)
+            throw new InvalidOperationException($"Could not find paths to {from} or {to}");
 
         var min = Math.Min(toFrom.Count, toTo.Count);
         Orbit last;

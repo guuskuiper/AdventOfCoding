@@ -4,7 +4,7 @@ public class TractorBeam
 {
     private const int WIDTH = 50;
     private const int HEIGHT = 50;
-    private ElfComputer computer;
+    private ElfComputer? computer;
     private bool[,] grid;
 
     private List<long> inputCopy;

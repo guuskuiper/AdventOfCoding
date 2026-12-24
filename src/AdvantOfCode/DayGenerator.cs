@@ -123,6 +123,7 @@ public static class DayGenerator
         foreach (var day in Enumerable.Range(1, dayCount))
         {
             var dayString = $"Day{day:D2}";
+            if (root is null) throw new InvalidOperationException("Could not determine the source directory.");
             var newDayPath = Path.Combine(root, yearString, dayString);
             if (!Directory.Exists(newDayPath))
             {

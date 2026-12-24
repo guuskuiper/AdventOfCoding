@@ -6,8 +6,8 @@ public class Network
 {
     private const int NAT = 255;
     private List<NetworkElfComputer> computers;
-    private Packet NATpacket;
-    public  Packet FirstPacket;
+    private Packet? NATpacket;
+    public Packet? FirstPacket;
 
     public Network(IEnumerable<long> instruction, int cpuCount)
     {

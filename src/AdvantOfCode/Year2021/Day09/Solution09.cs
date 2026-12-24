@@ -15,12 +15,12 @@ public class Solution09 : Solution
         public int Y { get; set; }
     }
     
-    private List<string> lines;
+    private List<string> lines = [];
     private int maxX;
     private int maxY;
     private int riskLevel;
-    private List<Point> lowest;
-    private List<HashSet<Point>> basins;
+    private List<Point> lowest = [];
+    private List<HashSet<Point>> basins = [];
     
     public string Run()
     {

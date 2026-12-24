@@ -13,6 +13,8 @@ public class Solution23 : Solution
 
         var network = new Network(instructions, 50);
         long result = network.Boot();
+        if (network.FirstPacket is null)
+            throw new InvalidOperationException("Network did not receive a first packet.");
         return network.FirstPacket.Y + "\n" + result;
     }
 }    

@@ -20,9 +20,11 @@ public class AoCPrivateRanking
 
         foreach ((var memberId, AoCMember? member) in _leaderboard.Members)
         {
-            if (member.DayCompletion.TryGetValue(day, out AoCDay? dayResult))
+            if (member is not null &&
+                member.DayCompletion.TryGetValue(day, out AoCDay? dayResult) &&
+                dayResult?.Part1 is { } part1)
             {
-                DayStats stat = new DayStats(member.Name, dayResult.Part1.CompletionTimeStamp,
+                DayStats stat = new DayStats(member.Name, part1.CompletionTimeStamp,
                     dayResult.Part2?.CompletionTimeStamp);
                 stats.Add(stat);
             }

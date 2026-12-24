@@ -66,8 +66,8 @@ public class Solution19 : Solution
         public Vector3I Offset;
     }
 
-    private List<(Axis, Rotation)> _orientations;
-    private List<ScannerReports> _scanners;
+    private List<(Axis, Rotation)> _orientations = [];
+    private List<ScannerReports> _scanners = [];
 
     public Solution19()
     {

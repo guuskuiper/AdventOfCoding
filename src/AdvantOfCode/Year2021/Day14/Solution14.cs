@@ -8,8 +8,8 @@ public class Solution14 : Solution
 {
     private readonly string _polymereTemplateInput;
     private string _polymereTemplate;
-    private Dictionary<string, char> _pairInsertions;
-    private Dictionary<string, long> _elementPairs;
+    private Dictionary<string, char> _pairInsertions = new();
+    private Dictionary<string, long> _elementPairs = new();
 
     public Solution14()
     {

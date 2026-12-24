@@ -49,8 +49,8 @@ namespace AdventOfCode.Year2019.Day03
         int _minY = 0;
         int _maxY = 0;
 
-        bool[,] _grid;
-        int[,] _distances;
+        bool[,] _grid = new bool[0, 0];
+        int[,] _distances = new int[0, 0];
 
         Pos2 _center;
         int _distance;

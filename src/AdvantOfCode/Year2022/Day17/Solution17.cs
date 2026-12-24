@@ -15,7 +15,7 @@ public class Solution17 : Solution
     private static Shape VLINE = new Shape(new Size(1, 4), new []{ new Size(0, 0), new Size(0, 1), new Size(0, 2), new Size(0, 3)});
     private static Shape SQUARE = new Shape(new Size(2, 2), new []{ new Size(0, 0), new Size(1, 0), new Size(0, 1), new Size(1, 1)});
     
-    private string _jets;
+    private string _jets = string.Empty;
     private int _jetsPosition = 0;
     private List<char[]> _chamber = new ();
     private int _topRock = 0;
@@ -182,8 +182,8 @@ public class Solution17 : Solution
         Dictionary<State, Output> states = new();
         List<StepData> stepData = new() { new StepData(new State("", "", 0, 0), new Output(0, -1)) };
 
-        Output startPeriod = null;
-        Output repeatedStart = null;
+        Output? startPeriod = null;
+        Output? repeatedStart = null;
         int previousRepeated = 0;
         for(int i = 0;; i++)
         {
@@ -220,6 +220,9 @@ public class Solution17 : Solution
                 throw new Exception("Can't find period");
             }
         }
+
+        if (startPeriod is null || repeatedStart is null)
+            throw new InvalidOperationException("Could not find a repeating chamber state.");
 
         long period = repeatedStart.Count - startPeriod.Count;
         long rocksPerPeriod = repeatedStart.Toprock - startPeriod.Toprock;

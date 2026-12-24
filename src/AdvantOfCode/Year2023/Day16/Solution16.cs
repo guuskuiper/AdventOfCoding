@@ -10,7 +10,7 @@ public class Solution16 : Solution
     private Size South = Sizes.Down;
     private Size East = Sizes.Right;
     
-    private char[,] grid;
+    private char[,] grid = new char[0, 0];
     
     public string Run()
     {

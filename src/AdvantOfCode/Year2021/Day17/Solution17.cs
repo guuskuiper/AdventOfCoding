@@ -35,11 +35,11 @@ public class Solution17 : Solution
         public override string ToString() => $"({X},{Y})";
     };
 
-    private Range _Xtarget;
-    private Range _Ytarget;
+    private Range _Xtarget = new(0, 0);
+    private Range _Ytarget = new(0, 0);
 
-    private Point _location;
-    private Point _velocity;
+    private Point _location = new(0, 0);
+    private Point _velocity = new(0, 0);
     
     public string Run()
     {

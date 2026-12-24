@@ -8,11 +8,11 @@ public class Maze
     private const char EMPTY = '.';
     private const char START = '@';
 
-    private char[,] grid;
+    private char[,] grid = new char[0, 0];
     private int width;
     private int height;
 
-    private Dictionary<char, (int x, int y)> specials;
+    private Dictionary<char, (int x, int y)> specials = new();
 
     public Maze(string[] input)
     {
@@ -159,7 +159,7 @@ public class Maze
         public int Y;
         public char Door;
         public char Key;
-        public Edge Parent;
+        public Edge? Parent;
 
         public Edge(int x, int y)
         {
@@ -182,7 +182,7 @@ public class Maze
         Queue<Edge> queue = new Queue<Edge>();
         queue.Enqueue(new Edge(start.x, start.y));
 
-        Edge currentEdge = null;
+        Edge? currentEdge = null;
         while(queue.Count > 0)
         {
             currentEdge = queue.Dequeue();

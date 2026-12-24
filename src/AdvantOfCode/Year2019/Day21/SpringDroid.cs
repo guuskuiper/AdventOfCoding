@@ -3,7 +3,7 @@ namespace AdventOfCode.Year2019.Day21;
 class SpringDroid
 {
     private ElfComputer computer;
-    private string inputData;
+    private string inputData = string.Empty;
     private int inputCount;
 
     public SpringDroid(IEnumerable<long> input)

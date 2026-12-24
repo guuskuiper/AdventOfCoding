@@ -6,8 +6,8 @@ public class Solution20 : Solution
     private const char HIGH = '#';
     private const char LOW = '.';
     
-    private string _imageEnhancementAlgorithm;
-    private string[] _image;
+    private string _imageEnhancementAlgorithm = string.Empty;
+    private string[] _image = [];
 
     private int _step = 0;
     

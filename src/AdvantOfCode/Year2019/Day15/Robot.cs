@@ -23,7 +23,7 @@ class Robot
         ShortestPath = 5,
     }
 
-    private ElfComputer computer;
+    private ElfComputer? computer;
     private int curX;
     private int curY;
     private int targetX;
@@ -35,7 +35,7 @@ class Robot
     private Location[,] grid;
     private Movement currentMove;
     private bool foundWall;
-    private bool [,] visited;
+    private bool[,] visited = new bool[WIDTH, HEIGHT];
     public int FillSteps;
     public int ShortestPathLength;
 
@@ -60,6 +60,8 @@ class Robot
 
     public int StartRobot()
     {
+        if (computer is null)
+            throw new InvalidOperationException("Robot computer is not initialized.");
         computer.ProcessInstructions();
 
         return 0;
@@ -114,7 +116,7 @@ class Robot
     {
         public int X;
         public int Y;
-        public Edge Parent;
+        public Edge? Parent;
 
         public Edge(int x, int y)
         {
@@ -133,7 +135,7 @@ class Robot
         Queue<Edge> queue = new Queue<Edge>();
         queue.Enqueue(new Edge(startX, startY));
 
-        Edge currentEdge = null;
+        Edge? currentEdge = null;
         while(queue.Count > 0)
         {
             currentEdge = queue.Dequeue();
@@ -209,7 +211,7 @@ class Robot
         Queue<Edge> queue = new Queue<Edge>();
         queue.Enqueue(new Edge(destX, destY));
 
-        Edge currentEdge = null;
+        Edge? currentEdge = null;
         while(queue.Count > 0)
         {
             currentEdge = queue.Dequeue();

@@ -8,7 +8,7 @@ class ASCII
     private const char NEWLINE = '\n';
     private ElfComputer computer;
 
-    private string inputData;
+    private string inputData = string.Empty;
     private int inputCount;
 
     public ASCII(IEnumerable<long> instructions)

@@ -14,7 +14,7 @@ public class Solution07 : Solution
 
         var sequences = GenerateSequence();
         long maxOutput = 0;
-        List<int> bestSequence = null;
+        List<int>? bestSequence = null;
         foreach(var sequence in sequences)
         {
             var ampAOut = OutputAmp(instructions, sequence[0], 0);
@@ -35,7 +35,7 @@ public class Solution07 : Solution
 
         var sequences2 = GenerateSequence2();
         long maxOutput2 = 0;
-        List<int> bestSequence2 = null;
+        List<int>? bestSequence2 = null;
         //sequences2 = new List<List<int>> () { new List<int> {9, 8, 7, 6, 5}};
         foreach(var sequence in sequences2)
         {

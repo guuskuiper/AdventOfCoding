@@ -3,8 +3,8 @@ namespace AdventOfCode.Year2021.Day06;
 [DayInfo(2021, 06)]
 public class Solution06 : Solution
 {
-    private List<int> simulation;
-    private long[] bins;
+    private List<int> simulation = [];
+    private long[] bins = [];
     public string Run()
     {
         string input = this.ReadLines()[0];

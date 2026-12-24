@@ -13,8 +13,8 @@ public class Solution21 : Solution
     }
 
     private DetermanisticDie _die = new ();
-    private int[] _players;
-    private int[] _score;
+    private int[] _players = [];
+    private int[] _score = [];
     private int[] _sums = GetSumRolls();
     private int[] _sumFreq = GetSumFreq();
     

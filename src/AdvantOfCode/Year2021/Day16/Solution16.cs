@@ -5,7 +5,7 @@ public class Solution16 : Solution
 {
     private const long ONE = 1;
     private const long ZERO = 0;
-    private bool[] _bits;
+    private bool[] _bits = [];
     private int _position = 0;
     private long _versionSum = 0;
 
@@ -39,7 +39,7 @@ public class Solution16 : Solution
         }
     }
 
-    private BitsReader _bitsReader;
+    private BitsReader _bitsReader = new(new ReadOnlyMemory<char>());
     
     public string Run()
     {
@@ -90,6 +90,7 @@ public class Solution16 : Solution
             5 => values[0] > values[1] ? 1 : 0,
             6 => values[0] < values[1] ? 1 : 0,
             7 => values[0] == values[1] ? 1 : 0,
+            _ => throw new ArgumentOutOfRangeException(nameof(typeId), typeId, "Unknown packet operator"),
         };
 
     private List<long> ParseOperator()

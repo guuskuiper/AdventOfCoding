@@ -10,7 +10,7 @@ public class NetworkElfComputer
     private int inputCount;
     private List<long> outputs;
     public Action<Packet, long, long> RouteAction;
-    private Task task;
+    private Task? task;
     private bool useX = true;
     private bool idle = false;
     private int idleCount = 0;

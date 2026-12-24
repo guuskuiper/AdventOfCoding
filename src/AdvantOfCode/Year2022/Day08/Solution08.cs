@@ -5,7 +5,7 @@ namespace AdventOfCode.Year2022.Day08;
 [DayInfo(2022, 08)]
 public class Solution08 : Solution
 {
-    private int[,] _heigths;
+    private int[,] _heigths = new int[0, 0];
     
     public string Run()
     {

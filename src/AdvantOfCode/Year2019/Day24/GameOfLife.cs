@@ -5,9 +5,9 @@ public class GameOfLife
     private const int SIZE = 5;
     private const char BUG = '#';
     private const char EMPTY = '.';
-    private bool[,] grid;
-    private bool[,,] rGrid;
-    private HashSet<int> bioDiversity;
+    private bool[,] grid = new bool[SIZE, SIZE];
+    private bool[,,] rGrid = new bool[0, 0, 0];
+    private HashSet<int> bioDiversity = [];
 
     public GameOfLife(IEnumerable<string> input)
     {

@@ -27,6 +27,7 @@ public class Solution13 : Solution
     {
         string path = CurrentPath();
         FileInfo file = new FileInfo(path);
+        if (file.Directory is null) throw new InvalidOperationException("Could not determine the command file directory.");
         string commandPath = Path.Combine(file.Directory.FullName, "commands.txt");
         return File.ReadAllLines(commandPath);
     }

@@ -210,8 +210,8 @@ public class Solution23 : Solution
             return wg;
         }
         
-        public WeightedNode Start { get; private set; }
-        public WeightedNode End { get; private set; }
+        public WeightedNode Start { get; private set; } = new(new Point(0, 0), 0);
+        public WeightedNode End { get; private set; } = new(new Point(0, 0), 1);
 
         public List<WeightedNode> Nodes => nodes;
 

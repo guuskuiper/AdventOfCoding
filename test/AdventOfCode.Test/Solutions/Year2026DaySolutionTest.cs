@@ -10,4 +10,5 @@ public class Year2026DaySolutionTest : YearTests
     
     [Fact] public Task Day01() => AssertDayAsync("225441216", "62025920");
     [Fact] public Task Day02() => AssertDayAsync("3926", "6259");
+    [Fact] public Task Day03() => AssertDayAsync("306", "1254");
 }

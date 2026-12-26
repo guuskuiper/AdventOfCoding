@@ -1,3 +1,5 @@
+using System.Collections.ObjectModel;
+
 namespace AdventOfCode.Year2026.Day05;
 
 [DayInfo(2026, 05)]
@@ -33,7 +35,35 @@ public class Solution05 : SolutionAsync
 
         long sum = combinations.Sum();
 
-        return sum.ToString() + "\n";
+        HashSet<long> numbers = [with(10_000), 0];
+        ReadOnlySet<long> toProcess = [0];
+        while(toProcess.Count > 0)
+        {
+            HashSet<long> newNumbers = [];
+            foreach(long n in toProcess)
+            {
+                foreach(var button in buttons)
+                {
+                    long result = button.Operation(n);
+                    if (result >= 10_000)
+                    {
+                        continue;
+                    }
+
+                    bool newNumber = numbers.Add(result);
+                    if (newNumber)
+                    {
+                        newNumbers.Add(result);
+                    }
+                }
+            }
+            toProcess = newNumbers.AsReadOnly();
+            //Console.WriteLine($"Iteration: new {toProcess.Count} - total {numbers.Count}");
+        }
+
+        long sumAll = numbers.Sum();
+
+        return sum.ToString() + "\n" + sumAll.ToString();
     }
 
     private record Button(string Text, Func<long, long> Operation);
@@ -48,7 +78,7 @@ public class Solution05 : SolutionAsync
             ['*', char n] => x => Mult(x, Parse(n)),
             ['/', char n] => x => Div(x, Parse(n)),
             [char a, '-', '>', char b] => x => Replace(x, a, b),
-            "oct" => x => Oct(x),
+            "oct" => Oct,
             "bksp" => x => Div(x, 10),
             _ => throw new NotImplementedException(),
         };
@@ -68,17 +98,14 @@ public class Solution05 : SolutionAsync
 
         long selector = 1;
         long result = 0;
-        long remainder = a;
+        long remainingDigits = a;
         do
         {
-            long current = remainder % 10;
-
-            long toAdd = current == from ? to : current;
-            result += Mult(selector, toAdd); 
-            
-            selector = Mult(selector, 10);
-            remainder = remainder / 10;
-        } while (remainder > 0);
+            remainingDigits = Math.DivRem(remainingDigits, 10, out long currentDigit);
+            long toAdd = currentDigit == from ? to : currentDigit;
+            result += selector * toAdd; 
+            selector *= 10;
+        } while (remainingDigits > 0);
         
         return result;
     }
@@ -86,16 +113,13 @@ public class Solution05 : SolutionAsync
     private static long Oct(long a)
     {
         long result = 0;
-        long remainder = a;
+        long remaining = a;
 
         long selector = 1;
-        while(remainder > 0)
+        while(remaining > 0)
         {
-            long quotient = Math.DivRem(remainder, 8, out long current);
-
-            result += current * selector;
-
-            remainder = quotient;
+            remaining = Math.DivRem(remaining, 8, out long currentBase8Rev);
+            result += currentBase8Rev * selector;
             selector *= 10;
         }
 

@@ -10,8 +10,7 @@ public static class BFS
     
     public static Dictionary<T, T> SearchToGoalFunc<T>(IGraph<T> graph, T start, Func<T, bool> isGoalReached) where T : notnull
     {
-        AQueue<T> frontier = new();
-        frontier.Add(start);
+        AQueue<T> frontier = [start];
 
         Dictionary<T, T> from = new()
         {

@@ -19,7 +19,7 @@ public ref struct LineReader
     public int ReadInt()
     {
         int start = _position;
-        if (!IsDone && Peek() == '-') _position++;
+        if (!IsDone && Peek() is '-' or '+') _position++;
         while (!IsDone && IsDigit)
         {
             _position++;

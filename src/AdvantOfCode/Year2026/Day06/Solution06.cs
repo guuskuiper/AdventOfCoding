@@ -10,7 +10,7 @@ public class Solution06 : SolutionAsync
         string[] input = await this.ReadLinesAsync();
         Wiring[] wirings = Parse(input);
 
-        // Connections per ID.
+        // Connections per ID. Also add reverse connections.
         Dictionary<int, List<int>> connections = [];
 
         foreach(var wires in wirings)
@@ -24,145 +24,70 @@ public class Solution06 : SolutionAsync
             }
         }
 
-        // foreach(var c in connections.OrderByDescending(x => x.Value.Count))
-        // {
-        //     Console.WriteLine($"{c.Key} - {string.Join(",", c.Value)}");
-        // }
-
         Dictionary<int, Wiring> wiringDict = connections
-            .ToDictionary(x => x.Key, x => new Wiring(x.Key, x.Value.ToArray()));
+            .ToDictionary(x => x.Key, x => new Wiring(x.Key, [.. x.Value]));
+
+        // Group by number of connections
         IEnumerable<IGrouping<int, Wiring>> groups = connections
-            .Select(x => new Wiring(x.Key, x.Value.ToArray()))
+            .Select(x => new Wiring(x.Key, [.. x.Value]))
             .GroupBy(x => x.Connections.Length);
+        
         foreach(var g in groups)
         {
             //Console.WriteLine($"{g.Key}, {g.Count()}x");
         }
 
-        IGrouping<int, Wiring> corners = groups.First(x => x.Key == 2);
-        IGrouping<int, Wiring> edges = groups.First(x => x.Key == 3);
-        IGrouping<int, Wiring> inner = groups.First(x => x.Key == 4);
-
-        Wiring[] cornerNodes = [.. corners];
-        Dictionary<int, Wiring> cornerDict = cornerNodes.ToDictionary(x => x.Id, x => x);
-        Wiring[] edgeNodes = [.. edges];
-        Dictionary<int, Wiring> edgeDict = edgeNodes.ToDictionary(x => x.Id, x => x);
-        Wiring[] innerNodes = [.. inner];
-        Dictionary<int, Wiring> innerDict = innerNodes.ToDictionary(x => x.Id, x => x);
+        Dictionary<int, Wiring> cornerDict = groups
+            .First(x => x.Key == 2)
+            .ToDictionary(x => x.Id, x => x);
+        Dictionary<int, Wiring> edgeDict = groups
+            .First(x => x.Key == 3)
+            .ToDictionary(x => x.Id, x => x);
+        Dictionary<int, Wiring> innerDict = groups
+            .First(x => x.Key == 4)
+            .ToDictionary(x => x.Id, x => x);
 
         // Pick one, doesnt matter which (for part 1)
-        Wiring start = cornerNodes[0];
+        Wiring start = cornerDict.Values.First();
         // Can be swapped, rotation doesnt matter.
         int rowNode = start.Connections[0];
         int colNode = start.Connections[1];
 
         // First column
-        List<int> col = [start.Id];
+        List<int> col;
         {
-            col.Add(colNode);
-
-            Wiring current = start;
-            Wiring previous = current;
-            current = wiringDict[colNode];
-
-            Wiring? next;
-            while((next = GetNextEdge(current, previous.Id, edgeDict)) is not null)
-            {
-                col.Add(next.Id);
-
-                previous = current;
-                current = next;
-            }
-
-            // Add corner
-            Wiring? corner = GetNextEdge(current, previous.Id, cornerDict);
-            ArgumentNullException.ThrowIfNull(corner);
-            col.Add(corner.Id);
+            Wiring corner = start;
+            Wiring nextNode = wiringDict[colNode];
+            col = GetLine(corner, nextNode, edgeDict, cornerDict);
         }
 
         // Top row
         List<List<int>> rows = [];
         {
-            List<int> row = [start.Id];
+            Wiring corner = start;
+            Wiring nextNode = wiringDict[rowNode];
+            List<int> row = GetLine(corner, nextNode, edgeDict, cornerDict);
             rows.Add(row);
-
-            Wiring current = start;
-            row.Add(rowNode);
-
-            Wiring previous = current;
-            current = wiringDict[rowNode];
-
-            Wiring? next;
-            while((next = GetNextEdge(current, previous.Id, edgeDict)) is not null)
-            {
-                row.Add(next.Id);
-
-                previous = current;
-                current = next;
-            }
-
-            // Add corner
-            Wiring? corner = GetNextEdge(current, previous.Id, cornerDict);
-            ArgumentNullException.ThrowIfNull(corner);
-            row.Add(corner.Id);
         }
 
         // Middle rows
         for(int r = 1; r < (col.Count - 1); r++)
-        {
+        {           
             List<int> prevRow = rows[r - 1];
-
             Wiring current = wiringDict[col[r]];
-            List<int> row = [current.Id];
+            List<int> row = GetInnerLine(current, prevRow, innerDict, edgeDict);
             rows.Add(row);
-
-            while(row.Count < prevRow.Count)
-            {
-                int aboveId = prevRow[row.Count];
-                int notAboveId = prevRow[row.Count - 1];
-
-                Wiring? next;
-                while((next = GetNextInnerEdge(current, notAboveId, aboveId, innerDict)) is not null)
-                {
-                    row.Add(next.Id);
-
-                    aboveId = prevRow[row.Count];
-                    notAboveId = prevRow[row.Count - 1];
-                    current = next;
-                }
-
-                Wiring? end = GetNextInnerEdge(current, -1, aboveId, edgeDict);
-                ArgumentNullException.ThrowIfNull(end);
-                row.Add(end.Id);
-
-            }
         }
 
         // Last row
         {
-            int cornerId = col[col.Count -1];
-            List<int> row = [cornerId];
-
+            int colCorner = col[^1];
+            int colPrev = col[^2];
+            Wiring corner = wiringDict[colCorner];
+            int next = corner.Connections[0] == colPrev ? corner.Connections[1] : corner.Connections[0];
+            Wiring nextNode = wiringDict[next];
+            List<int> row = GetLine(corner, nextNode, edgeDict, cornerDict);
             rows.Add(row);
-
-            Wiring current = wiringDict[cornerId];
-
-            // Next must not be previous.Id
-            Wiring previous = wiringDict[col[col.Count - 2]];
-
-            Wiring? next;
-            while((next = GetNextEdge(current, previous.Id, edgeDict)) is not null)
-            {
-                row.Add(next.Id);
-
-                previous = current;
-                current = next;
-            }
-
-            // Add corner
-            Wiring? corner = GetNextEdge(current, previous.Id, cornerDict);
-            ArgumentNullException.ThrowIfNull(corner);
-            row.Add(corner.Id);
         }
 
         if(false)
@@ -226,6 +151,56 @@ public class Solution06 : SolutionAsync
         return result;
     }
 
+    private List<int> GetLine(Wiring startCorner, Wiring nextDirection, Dictionary<int, Wiring> edges, Dictionary<int, Wiring> corners)
+    {
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(2, startCorner.Connections.Length);
+
+        List<int> row = [startCorner.Id, nextDirection.Id];
+
+        Wiring previous = startCorner;
+        Wiring current = nextDirection;;
+
+        Wiring? next;
+        while((next = GetNextEdge(current, previous.Id, edges)) is not null)
+        {
+            row.Add(next.Id);
+
+            previous = current;
+            current = next;
+        }
+
+        // Add corner
+        Wiring? corner = GetNextEdge(current, previous.Id, corners);
+        ArgumentNullException.ThrowIfNull(corner);
+        row.Add(corner.Id);
+
+        return row;
+    }
+
+    private List<int> GetInnerLine(Wiring start, IReadOnlyList<int> prevRow, Dictionary<int, Wiring> inner, Dictionary<int, Wiring> edges)
+    {
+        List<int> row = [start.Id];
+        Wiring current = start;
+
+        int aboveId = prevRow[row.Count];
+        int notAboveId = prevRow[row.Count - 1];
+
+        Wiring? next;
+        while((next = GetNextInnerEdge(current, notAboveId, aboveId, inner)) is not null)
+        {
+            row.Add(next.Id);
+
+            aboveId = prevRow[row.Count];
+            notAboveId = prevRow[row.Count - 1];
+            current = next;
+        }
+
+        Wiring? end = GetNextInnerEdge(current, -1, aboveId, edges);
+        ArgumentNullException.ThrowIfNull(end);
+        row.Add(end.Id);
+        return row;
+    }
+
     private Wiring? GetNextEdge(Wiring current, int notId, Dictionary<int, Wiring> edges)
     {
         foreach(var connection in current.Connections)
@@ -250,12 +225,13 @@ public class Solution06 : SolutionAsync
         {
             if(edges.TryGetValue(connection, out Wiring? next))
             {
+                // Check if connected to "aboveId".
+                // Are 2 connected to current and above, make sure the pick the correct one based that is not equal to notId.
                 if(next.Id == notId)
                 {
                     continue;
                 }
-                // Check if connected to "aboveId"
-                // Are 2 connected to current and above, make sure the pick the correct one.
+
                 if(next.Connections.Contains(aboveId))
                 {
                     return next;

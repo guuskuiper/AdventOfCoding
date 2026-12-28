@@ -1,6 +1,8 @@
 using System.Diagnostics;
 using System.Diagnostics.CodeAnalysis;
+using System.Security.Cryptography.X509Certificates;
 using System.Text;
+using Microsoft.FSharp.Data.UnitSystems.SI.UnitNames;
 
 namespace AdventOfCode.Year2026.Day07;
 
@@ -25,164 +27,322 @@ D is between E and B
         LocationInstruction[] instructions = [.. input.Select(ParseLine)];
         Dictionary<string, LocationInstruction[]> instructionMap = instructions.GroupBy(x => x.Label).ToDictionary(x => x.Key, x => x.ToArray());
 
+        Point? part1 = SolveIteratively("SHOVEL", instructionMap, instructions);
+        string coordinate = part1 is Point pt ? $"{pt.X},{pt.Y}" : "";
 
-        LocationInstruction[] shovels = instructionMap["SHOVEL"];
-        LocationInstruction x = instructions.First(x => x is RelativeLocationInstruction rel && rel.From == "X");
-        // Also add reverse instructions for RelativeLocationInstruction?
-
-        LocationInstruction target = shovels[0];
-        Console.WriteLine(target);
-        
-        // Use BFS, to go level by level (assume that full depth is not needed)
-        Point? location = SolveNode(target, instructionMap);
-        string coordinate = location is Point pt ? $"{pt.X},{pt.Y}" : "";
-
-        //Point? locationRelativeX = SolveNode(x, instructionMap);
-
-        return coordinate + "\n" + "";
-    }
-
-    private class Node
-    {
-        private readonly string _id;
-        private readonly Node? _parent;
-        private readonly LocationInstruction[] _instructions;
-
-        public Node(string id, Dictionary<string, LocationInstruction[]> map, Node? parent) 
-            : this(id, map.TryGetValue(id, out var instrs) ? instrs : [], parent) 
-        {}
-
-        public Node(string id, LocationInstruction[] instructions, Node? parent)
+        if(false)
         {
-            _id = id;
-            _parent = parent;
-            _instructions = instructions;
+            string test = """
+A is at 0,0
+A is between Aone and Atwo
+AX is between Aone and Atwo
+Athree is between AX and Afour
+Athree is between AY and Afour
+AY is between B and M
+B is +10,-10 from C
+N is -10,+10 from M
+X is between C and N
+""";
+            instructions = [.. test.Split(Environment.NewLine).Select(ParseLine)];
+            instructionMap = instructions.GroupBy(x => x.Label).ToDictionary(x => x.Key, x => x.ToArray());
         }
 
-        public Point? Solve(Dictionary<string, Node> nodes)
-        {
-            if(IsSolved)
-            {
-                return Position!;
-            }
+        List<LocationInstruction> reflections = FindReflections(instructions);
+        List<LocationInstruction> sideReflections = FindSideReflections(instructionMap);
+        List<LocationInstruction> twistedReflections = FindTwistedReflections(instructions, instructionMap);
 
-            Point? target;
-            foreach(LocationInstruction instruction in _instructions)
-            {
-                Point? pos = instruction switch
-                {
-                    AbsoluteLocationInstruction abs => abs.Position,
-                    RelativeLocationInstruction rel => nodes.TryGetValue(rel.From, out Node n) && n.IsSolved 
-                                                      ? n.Solve(nodes) + rel.Distance 
-                                                      : null,
-                    BetweenLocationInstruction bet => nodes.TryGetValue(bet.Left, out Node l) && l.IsSolved
-                                                      && nodes.TryGetValue(bet.Right, out Node r) && r.IsSolved
-                                                      ? new Point((l.Position.Value.X + r.Position.Value.X) / 2, (l.Position.Value.Y + r.Position.Value.Y) / 2) 
-                                                      : null,
-                };
-                if(pos is not null)
-                {
-                    Position = pos;
-                    Console.WriteLine($"Solved {_id} @ {pos} ({instruction})");
-                }
-            }
+        LocationInstruction[] instructionsB = [.. instructions, .. reflections, .. sideReflections, .. twistedReflections];
+        Dictionary<string, LocationInstruction[]> instructionMapB = instructionsB.GroupBy(x => x.Label).ToDictionary(x => x.Key, x => x.ToArray());
 
-            return IsSolved ? Position : null;
-        }
-
-        public string Id => _id;
-        public LocationInstruction[] Instructions => _instructions;
-        
-        [MemberNotNullWhen(false, nameof(Parent))]
-        public bool IsRoot => _parent is null;
-        
-        public Node? Parent => _parent; 
-        public Point? Position {get; private set; }
-        public bool IsSolved => Position is not null;
+        Point? part2 = SolveIteratively("X", instructionMapB, instructionsB);
+        string coordinate2 = part2 is Point pt2 ? $"{pt2.X},{pt2.Y}" : "";
+        return coordinate + "\n" + coordinate2;
     }
 
-    private static Point? SolveNode(LocationInstruction target, Dictionary<string, LocationInstruction[]> map)
+    private static Dictionary<string, List<string>> CalcUpdates(LocationInstruction[] instructions)
     {
-        Queue<Node> targets = [];
-        Node root = new(target.Label, map, null);
-        targets.Enqueue(root);
+        Dictionary<string, List<string>> updates = [];
 
-        Dictionary<string, Node> nodes = [];
-        nodes[target.Label] = root;
-
-        while(targets.Count > 0)
+        foreach(LocationInstruction instruction in instructions)
         {
-            Node current = targets.Dequeue();
-
-            Point? pos = current.Solve(nodes);
-            if(pos is not null)
+            string[] instUpdates = instruction.Updates();
+            if(instUpdates.Length == 1)
             {
-                // Try to solve to root
-                Node up = current;
-                while(!up.IsRoot && up.IsSolved)
-                {
-                    up = up.Parent;
-                    up.Solve(nodes);
-                    if(up.IsSolved)
-                    {
-                        Console.WriteLine($"Up Solved {up.Id} to {up.Position}");
-                    }
-                    else
-                    {
-                        Console.WriteLine($"Up Solved {up.Id} FAILED");
-                    }
-                }
+                // cant have any other updates
+                continue;
+            }
+            else if(instUpdates.Length == 2)
+            {
+                string left = instUpdates[0];
+                string right = instUpdates[1];
 
-                if(up.IsRoot && up.IsSolved)
-                {
-                    break;
-                }
+                updates.GetOrCreate(left).Add(right);
+                updates.GetOrCreate(right).Add(left);
+            } 
+            else if (instUpdates.Length == 3)
+            {
+                string one = instUpdates[0];
+                string two = instUpdates[1];
+                string three = instUpdates[2];
+
+                updates.GetOrCreate(one).AddRange([two, three]);
+                updates.GetOrCreate(two).AddRange([one, three]);
+                updates.GetOrCreate(three).AddRange([one, two]);
+            }
+            else
+            {
+                throw new Exception("Impossible");
+            }
+        }
+
+        return updates;
+    }
+
+    private static List<LocationInstruction> FindReflections(LocationInstruction[] instructions)
+    {
+        // A reflections where:
+        // M1 is between A and B
+        // M2 is between A and B
+        // So M1 and M2 are the same.
+
+        IEqualityComparer<HashSet<string>> comparer = HashSet<string>.CreateSetComparer();
+        Dictionary<HashSet<string>, string> uniqueBetweens = [with(comparer)];
+
+        BetweenLocationInstruction[] betweens = [.. instructions.OfType<BetweenLocationInstruction>()];
+
+        List<LocationInstruction> addedConstrains = [];
+        foreach(BetweenLocationInstruction between in betweens)
+        {
+            HashSet<string> targets = [between.Left, between.Right];
+
+            if(uniqueBetweens.TryGetValue(targets, out string? label))
+            {
+                RelativeLocationInstruction samePosition = new(between.Label, Size.Empty, label);
+                addedConstrains.Add(samePosition);
+            }
+            else
+            {
+                uniqueBetweens.Add(targets, between.Label);
+            }
+        }
+
+        return addedConstrains;
+    }
+
+    private static List<LocationInstruction> FindSideReflections(Dictionary<string, LocationInstruction[]> instructionMap)
+    {
+        // A reflections where:
+        // M is between A1 and B
+        // M is between A2 and B
+        // So A1 and A2 are the same.
+
+        List<LocationInstruction> addedConstrains = [];
+
+        foreach((string id, LocationInstruction[] nodeInstructions) in instructionMap)
+        {
+            BetweenLocationInstruction[] betweens = [.. nodeInstructions.OfType<BetweenLocationInstruction>()];
+            if(betweens.Length < 2)
+            {
                 continue;
             }
 
-            foreach(LocationInstruction instruction in current.Instructions)
+            // Map inputs of betweens. (left-to-right and also right-to-left)
+            Dictionary<string, string> inputs = [];
+
+            foreach(var between in betweens)
             {
-                switch(instruction)
+                if(inputs.TryGetValue(between.Left, out string? label))
                 {
-                    case AbsoluteLocationInstruction abs:
-                    {
-                        // Should already be solved :)
-                        break;  
-                    } 
-                    case RelativeLocationInstruction rel:
-                    {
-                        Node relNode = new(rel.From, map, current);
-                        nodes[rel.From] = relNode;
-                        targets.Enqueue(relNode);
-                        Console.WriteLine($"Unknown {relNode.Id}");
+                    addedConstrains.Add(new RelativeLocationInstruction(label, Size.Empty, between.Right));
+                }
+                else
+                {
+                    inputs[between.Left] = between.Right;
+                }
 
-                        break;  
-                    }  
-                    case BetweenLocationInstruction bet:
-                    {
-                        Node leftNode = new(bet.Left, map, current);
-                        nodes[bet.Left] = leftNode;
-                        targets.Enqueue(leftNode);
-                        Console.WriteLine($"Unknown {leftNode.Id}");
-
-                        Node rightNode = new(bet.Right, map, current);
-                        nodes[bet.Right] = rightNode;
-                        targets.Enqueue(rightNode);
-                        Console.WriteLine($"Unknown {rightNode.Id}");
-
-                        break;  
-                    } 
+                if(inputs.TryGetValue(between.Right, out label))
+                {
+                    addedConstrains.Add(new RelativeLocationInstruction(label, Size.Empty, between.Left));
+                }
+                else
+                {
+                    inputs[between.Right] = between.Left;
                 }
             }
         }
 
-        return root.IsSolved ? root.Position : null;   
+        return addedConstrains;
     }
 
-    private closed record LocationInstruction(string Label);
-    private record AbsoluteLocationInstruction(string Label, Point Position) : LocationInstruction(Label);
-    private record RelativeLocationInstruction(string Label, Size Distance, string From) : LocationInstruction(Label);
-    private record BetweenLocationInstruction(string Label, string Left, string Right) : LocationInstruction(Label);
+    private static List<LocationInstruction> FindTwistedReflections(LocationInstruction[] instructions, Dictionary<string, LocationInstruction[]> instructionMap)
+    {
+        // A reflections where:
+        // M1 is between A1 and B1
+        // M2 is between A2 and B2
+        // A1 is dx,dy from A2
+        // B1 is dx,dy from B2
+        // So M1 is dx,dy from M2
+
+        IEqualityComparer<HashSet<string>> comparer = HashSet<string>.CreateSetComparer();
+        Dictionary<HashSet<string>, string> uniqueBetweens = [with(comparer)];
+
+        BetweenLocationInstruction[] betweens = [.. instructions.OfType<BetweenLocationInstruction>()];
+
+        foreach(BetweenLocationInstruction between in betweens)
+        {
+            HashSet<string> targets = [between.Left, between.Right];
+
+            if(!uniqueBetweens.ContainsKey(targets))
+            {
+                uniqueBetweens.Add(targets, between.Label);
+            }
+        }
+
+        RelativeLocationInstruction[] relatives = [.. instructions.OfType<RelativeLocationInstruction>()];
+        int inversePairCount = 0;
+        List<LocationInstruction> addedConstrains = [];
+        for(int x = 0; x < relatives.Length; x++)
+        {
+            RelativeLocationInstruction cur = relatives[x];
+            Size inverse = new(-cur.Distance.Width, -cur.Distance.Height);
+            for(int y = x + 1; y < relatives.Length; y++)
+            {
+                RelativeLocationInstruction cmp = relatives[y];
+                if(inverse == cmp.Distance)
+                {
+                    inversePairCount++;
+                    HashSet<string> between1 = [cmp.Label, cur.From];
+                    HashSet<string> between2 = [cmp.From, cur.Label];
+                    // Find betweens for these 2 sets.
+                    if(uniqueBetweens.TryGetValue(between1, out string? label1) 
+                        && uniqueBetweens.TryGetValue(between2, out string? label2))
+                    {
+                        LocationInstruction add = new RelativeLocationInstruction(label1, cmp.Distance, label2);
+                        addedConstrains.Add(add);
+                    }
+                }
+            }
+        }
+
+        return addedConstrains;
+    }
+
+    private static Point? SolveIteratively(string target, Dictionary<string, LocationInstruction[]> map, LocationInstruction[] instructions)
+    {
+        Queue<string> targets = [];
+
+        // Add all absolute positions.
+        foreach(AbsoluteLocationInstruction abs in instructions.OfType<AbsoluteLocationInstruction>())
+        {
+            targets.Enqueue(abs.Label);
+        }
+
+        Dictionary<string, List<LocationInstruction>> reverseInstructions = [];
+        foreach(RelativeLocationInstruction abs in instructions.OfType<RelativeLocationInstruction>())
+        {
+            reverseInstructions.GetOrCreate(abs.From).Add(abs);
+        }
+        foreach(BetweenLocationInstruction bet in instructions.OfType<BetweenLocationInstruction>())
+        {
+            reverseInstructions.GetOrCreate(bet.Left).Add(bet);
+            reverseInstructions.GetOrCreate(bet.Right).Add(bet);
+        }
+
+        // When adding new position, add all possible nodes connected to the changes node to the targets to (re)check.
+        Dictionary<string, Point> positions = [];
+        Dictionary<string, List<string>> updates = CalcUpdates(instructions);
+
+        while(targets.Count > 0)
+        {
+            string current = targets.Dequeue();
+
+            // Already processed.
+            if(positions.ContainsKey(current))
+            {
+                continue;
+            }
+
+            // Detect if we can now update the position.
+
+            // Starting instructions
+            Point? result = null; 
+            foreach(LocationInstruction instr in map.TryGetValue(current, out var instrs) ? instrs : [])
+            {
+                Point? pos = instr switch
+                {
+                    AbsoluteLocationInstruction abs => abs.Position,
+                    RelativeLocationInstruction rel => positions.TryGetValue(rel.From, out Point r) ? r + rel.Distance : null,
+                    BetweenLocationInstruction bet => positions.TryGetValue(bet.Left, out Point l) && positions.TryGetValue(bet.Right, out Point r) ? new Point(((Size)l + (Size)r) / 2) : null,
+                };
+                if(pos is not null)
+                {
+                    result = pos;
+                    break;
+                }
+            }
+
+            // Also check other instructions! (reverse relative, and between where 2 are known no matter which)
+            foreach(LocationInstruction revIns in reverseInstructions.TryGetValue(current, out var instr) ? instr : [])
+            {
+                Point? pos = revIns switch
+                {
+                    // Absolute cannot be reversed
+                    AbsoluteLocationInstruction abs => null, 
+
+                    // Reverse a Relative
+                    RelativeLocationInstruction rel => positions.TryGetValue(rel.Label, out Point label) ? label - rel.Distance : null,
+                    
+                    // Any 2 IDs are sufficient to solve a Between.
+                    BetweenLocationInstruction bet when bet.Left == current => positions.TryGetValue(bet.Label, out Point label) && positions.TryGetValue(bet.Right, out Point r) ? label + (Size)(label - (Size)r) : null,
+                    BetweenLocationInstruction bet when bet.Right == current => positions.TryGetValue(bet.Label, out Point label) && positions.TryGetValue(bet.Left, out Point l) ? label + (Size)(label - (Size)l) : null,
+                    _ => throw new InvalidOperationException()
+                };
+                if(pos is not null)
+                {
+                    result = pos;
+                    break;
+                }
+            }
+
+            if(result is null)
+            {
+                continue;
+            }
+            positions[current] = result.Value;
+
+            if(current == target)
+            {
+                break;
+            }
+
+            // Propagate.
+            foreach(string id in updates[current])
+            {
+                targets.Enqueue(id);
+            }
+        }
+        
+        return positions.TryGetValue(target, out Point pt) ? pt : null;
+    }
+    
+    private closed record LocationInstruction(string Label)
+    {
+        public abstract string[] Updates();
+    }
+    private record AbsoluteLocationInstruction(string Label, Point Position) : LocationInstruction(Label)
+    {
+        public override string[] Updates() => [Label];
+    }
+
+    private record RelativeLocationInstruction(string Label, Size Distance, string From) : LocationInstruction(Label)
+    {
+        public override string[] Updates() => [Label, From];
+    }
+
+    private record BetweenLocationInstruction(string Label, string Left, string Right) : LocationInstruction(Label)
+    {
+        public override string[] Updates() => [Label, Left, Right];
+    }
 
     private LocationInstruction ParseLine(string input)
     {
@@ -224,5 +384,4 @@ D is between E and B
 
         return instruction;
     }
-
 }    

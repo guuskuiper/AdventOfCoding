@@ -16,26 +16,23 @@ Password length: 8
         //input = example.Split(Environment.NewLine);
         PasswordInfo passwordInfo = Parse(input);
 
-        // TODO: how much buffer to we need?
-        int max = 5320;
-        long maxSize = Sum(max+1);
-        Span<char> buffer = new char[maxSize];
-        //Span<char> buffer = new char[passwordInfo.Start + passwordInfo.Length + 150];
+
+        // Create a buffer largen then required for part 1, to cache more (~180 steps) for party 2.
+        Span<char> buffer = new char[16_384];
         int size = 0;
         passwordInfo.Seed.CopyTo(buffer);
         size += passwordInfo.Seed.Length;
 
-        for(int i = 1; i <= max;i++)
+        for(int i = 1 ;; i++)
         {
             // if(size >= passwordInfo.Start + passwordInfo.Length)
-            // {
-            //     break;
-            // }
+            if(buffer.Length < size + i)
+            {
+                break;
+            }
 
             ReadOnlySpan<char> from = buffer.Slice(i - 1, i);
             Span<char> target = buffer.Slice(size, i);
-
-            //Console.WriteLine($"Create {i}: [{i-1},{i}x] => [{size}, {i}x]");
 
             CopyToReverse(target, from);
             size += from.Length;
@@ -44,26 +41,20 @@ Password length: 8
             {
                 Console.WriteLine($"{i:D4}: ({size:D8}x) {buffer[..size]}");
             }
-            else if(i >= (max - 2))
-            {
-                //Console.WriteLine($"{i:D4}: ({size:D8}x) ...+{target}");
-            }
         }
+
+        // Slice to filled content size.
+        buffer = buffer[..size];
 
         ReadOnlySpan<char> password = buffer.Slice(passwordInfo.Start - 1, passwordInfo.Length);
 
-        string resultPart2 = "";
-        {
-            //14142135
-            //ReadOnlySpan<char> sbuffer = GetBin(14142135, passwordInfo, buffer);
-            long targetStart = passwordInfo.Start + 100000000000000;
-            int bin = GetBinNumber(targetStart, passwordInfo);
-            int binOffset = GetBinOffset(targetStart, passwordInfo, bin);
-            ReadOnlySpan<char> sbuffer = GetBin(bin, passwordInfo, buffer);
-            ReadOnlySpan<char> result = sbuffer.Slice(binOffset, passwordInfo.Length);
+        long targetStart = passwordInfo.Start + 100000000000000;
+        int bin = GetBinNumber(targetStart, passwordInfo);
+        int binOffset = GetBinOffset(targetStart, passwordInfo, bin);
+        ReadOnlySpan<char> sbuffer = GetBin(bin, passwordInfo, buffer);
+        ReadOnlySpan<char> result = sbuffer.Slice(binOffset, passwordInfo.Length);
 
-            resultPart2 = result.ToString();
-        }
+        string resultPart2 = result.ToString();
 
         return password.ToString() + "\n" + resultPart2;
     }
@@ -90,11 +81,10 @@ Password length: 8
                 int bin = GetBinNumber(currentLetter, info);
                 int offset = GetBinOffset(currentLetter, info, bin);
                 ReadOnlySpan<char> subData = GetBin(bin, info, buffer);
-                int sz = (int)Math.Min(bin - offset, data.Length - fillSize);
+                int sz = Math.Min(bin - offset, data.Length - fillSize);
                 subData.Slice(offset, sz).CopyTo(data.Slice(fillSize, sz));
                 fillSize += sz;
             }
-
         }
 
         data.Reverse();
@@ -122,7 +112,7 @@ Password length: 8
 
     private static int GetBinOffset(long location, PasswordInfo info, int bin)
     {
-        // bin 2 [7-8]
+        // bin 2 [7-8] (for seed length = 5)
         // location 7, in bin 2 -> offset 0
         // location 8, in bin 2 -> offset 1
         // sum(2)+5 = 8

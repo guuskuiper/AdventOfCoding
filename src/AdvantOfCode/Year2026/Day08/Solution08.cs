@@ -1,3 +1,4 @@
+using System.Buffers;
 using System.Security.Cryptography.X509Certificates;
 
 namespace AdventOfCode.Year2026.Day08;
@@ -51,7 +52,8 @@ Password length: 8
         long targetStart = passwordInfo.Start + 100000000000000;
         int bin = GetBinNumber(targetStart, passwordInfo);
         int binOffset = GetBinOffset(targetStart, passwordInfo, bin);
-        ReadOnlySpan<char> sbuffer = GetBin(bin, passwordInfo, buffer);
+        Span<char> sbuffer = new char[bin];
+        FillBin(bin, passwordInfo, buffer, sbuffer);
         ReadOnlySpan<char> result = sbuffer.Slice(binOffset, passwordInfo.Length);
 
         string resultPart2 = result.ToString();
@@ -59,9 +61,11 @@ Password length: 8
         return password.ToString() + "\n" + resultPart2;
     }
 
-    private static ReadOnlySpan<char> GetBin(int size, PasswordInfo info, ReadOnlySpan<char> buffer)
+    private static void FillBin(int size, PasswordInfo info, ReadOnlySpan<char> buffer, Span<char> destination)
     {
-        Span<char> data = new char[size];
+        ArgumentOutOfRangeException.ThrowIfNotEqual(size, destination.Length);
+
+        Span<char> data = destination;
         int fillSize = 0;
 
         int startLetter = size;
@@ -80,16 +84,22 @@ Password length: 8
                 int currentLetter = startLetter + fillSize;
                 int bin = GetBinNumber(currentLetter, info);
                 int offset = GetBinOffset(currentLetter, info, bin);
-                ReadOnlySpan<char> subData = GetBin(bin, info, buffer);
+
+                char[] binBuffer = ArrayPool<char>.Shared.Rent(bin);
+
+                Span<char> binSpan = binBuffer.AsSpan(0, bin);
+                FillBin(bin, info, buffer, binSpan);
                 int sz = Math.Min(bin - offset, data.Length - fillSize);
-                subData.Slice(offset, sz).CopyTo(data.Slice(fillSize, sz));
+                binSpan.Slice(offset, sz).CopyTo(data.Slice(fillSize, sz));
+                
+                ArrayPool<char>.Shared.Return(binBuffer);
                 fillSize += sz;
             }
         }
 
         data.Reverse();
 
-        return data;
+        //return data;
     }
 
     /// <summary>

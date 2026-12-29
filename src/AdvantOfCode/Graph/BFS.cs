@@ -21,7 +21,10 @@ public static class BFS
         {
             T current = frontier.Get();
 
-            if (isGoalReached(current)) break;
+            if (isGoalReached(current)) 
+            {
+                break;
+            }
             
             foreach (T next in graph.Neighbors(current))
             {

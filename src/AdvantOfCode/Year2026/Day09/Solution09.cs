@@ -26,41 +26,31 @@ L..7..
         //input = example.Split(Environment.NewLine);
         char[,] grid = input.ToGrid();
         Mainboard mainboard = new(grid);
-        mainboard.Draw<Point>(s: mainboard);
+        //mainboard.Draw<Point>(s: mainboard);
 
-        long totalTime = 0;
         int iter = 1;
-        while(true)
-        {
-            Console.WriteLine($"Iteration {iter++}");
-            SolveStep(mainboard);
-            //mainboard.Draw<Point>(s: mainboard);
-            long printTime = Time(mainboard);
-            if(printTime == totalTime)
-            {
-                break;
-            }
-            totalTime = printTime;
-            Console.WriteLine($"Time {totalTime}");
-        }
-
-        mainboard.Draw<Point>(s: mainboard);
-
-
-        bool progress = SolveTriple(mainboard);
-
-        int iter2 = iter;
+        bool progress = true;
         while(progress)
         {
-            Console.WriteLine($"Iteration2 {iter++}");
+            //Console.WriteLine($"Iteration {iter++}");
+            progress &= SolveStep(mainboard);
+        }
+        long totalTime = Time(mainboard);
+
+        //mainboard.Draw<Point>(s: mainboard);
+
+        progress = true;
+        while(progress)
+        {
+            //Console.WriteLine($"Iteration2 {iter++}");
             bool loopProgress = false;
             loopProgress |= SolveStep(mainboard);
             loopProgress |= SolveTriple(mainboard);
             progress = loopProgress;
         }
-        mainboard.Draw<Point>(s: mainboard);
-
         long printTimeB = Time(mainboard);
+
+        //mainboard.Draw<Point>(s: mainboard);
 
         return totalTime + "\n" + printTimeB;
     }
@@ -162,16 +152,15 @@ L..7..
                 }
 
                 // Use that to create a loop.
-                Point end = mainboard.FollowLoop(pos, start.Value.s, out int loopLength, 140*10);
+                Point end = mainboard.FollowLoop(pos, start.Value.s, out int loopLength, maxLength: 140*10);
                 // Check if that is also a neighbor of the current node.
                 bool isNeighbor = mainboard.Neighbors(pos).Contains(end);
                 if(!isNeighbor)
                 {
                     continue;
                 }
-                //Console.WriteLine($"Found loop triple at {pos} ({loopLength}x)");
 
-                // FOUND!! We should not only have 1 options left.
+                // We should not only have 1 options left.
                 // Update incoming, so we can generate the options based on that.
                 bool notLeft = pos + Sizes.Left == end;
                 bool notRight = pos + Sizes.Right == end;
@@ -215,11 +204,6 @@ L..7..
                     continue;
                 }
 
-                // bool twoN = mainboard.Neighbors(pos).Count() == 2;
-                // if(twoN)
-                // {
-                //     mainboard[pos] = '2';
-                // }
                 (bool left, bool right, bool top, bool bottom) incoming = mainboard.NotObstructed(pos);
                 char solve = incoming switch
                 {
@@ -359,18 +343,18 @@ L..7..
             return valid(val);
         }
 
-        public Point FollowLoop(Point start, Size direction, out int size, int maxSize = -1)
+        public Point FollowLoop(Point start, Size direction, out int size, int maxLength = -1)
         {
             Point current = start + direction;
             Size currentDir = direction;
 
             int length = 0;
-            if(maxSize == -1)
+            if(maxLength == -1)
             {
-                maxSize = Width;
+                maxLength = Width;
             }
 
-            while(length < maxSize)
+            while(length < maxLength)
             {
                 (current, currentDir) = Next(current, currentDir);
 

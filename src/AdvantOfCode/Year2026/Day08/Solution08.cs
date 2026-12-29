@@ -40,7 +40,7 @@ Password length: 8
 
             if(i <= 11)
             {
-                Console.WriteLine($"{i:D4}: ({size:D8}x) {buffer[..size]}");
+                //Console.WriteLine($"{i:D4}: ({size:D8}x) {buffer[..size]}");
             }
         }
 

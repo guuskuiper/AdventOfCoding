@@ -8,11 +8,11 @@ public static class BFS
         where T : notnull
         => SearchToGoalFunc(graph, start, goal is null ? _ => false : current => goal.Equals(current));
     
-    public static Dictionary<T, T> SearchToGoalFunc<T>(IGraph<T> graph, T start, Func<T, bool> isGoalReached) where T : notnull
+    public static Dictionary<T, T> SearchToGoalFunc<T>(IGraph<T> graph, T start, Func<T, bool> isGoalReached, IEqualityComparer<T>? comparer = null) where T : notnull
     {
         AQueue<T> frontier = [start];
 
-        Dictionary<T, T> from = new()
+        Dictionary<T, T> from = new(comparer)
         {
             [start] = start
         };

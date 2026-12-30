@@ -17,21 +17,21 @@ public class AStar
         => SearchFrom(graph, start, goal, DistanceManhattan);
 
     public static (Dictionary<T, T>, Dictionary<T, TCosts>) SearchFrom<T, TCosts>(IWeightedGraph<T, TCosts> graph,
-        T start, T goal, Func<T, T, TCosts> heuristic)
+        T start, T goal, Func<T, T, TCosts> heuristic, IEqualityComparer<T>? comparer = null)
         where T : notnull
         where TCosts : INumber<TCosts>
-        => SearchFrom(graph, start, goal, current => goal.Equals(current), heuristic);
+        => SearchFrom(graph, start, goal, current => goal.Equals(current), heuristic, comparer);
     
     public static (Dictionary<T, T>, Dictionary<T, TCosts>) SearchFrom<T, TCosts>(IWeightedGraph<T, TCosts> graph, 
-        T start, T goal, Func<T, bool> goalReached, Func<T, T, TCosts> heuristic) 
+        T start, T goal, Func<T, bool> goalReached, Func<T, T, TCosts> heuristic, IEqualityComparer<T>? comparer = null) 
         where T : notnull 
         where TCosts : INumber<TCosts>
     {
         PriorityQueue<T, TCosts> frontier = new();
         frontier.Enqueue(start, TCosts.Zero);
 
-        Dictionary<T, T> from = new() { [start] = start };
-        Dictionary<T, TCosts> costs = new() { [start] = TCosts.Zero };
+        Dictionary<T, T> from = new(comparer) { [start] = start };
+        Dictionary<T, TCosts> costs = new(comparer) { [start] = TCosts.Zero };
 
         while (frontier.Count != 0)
         {
@@ -42,10 +42,11 @@ public class AStar
             foreach (T next in graph.Neighbors(current))
             {
                 TCosts newCosts = costs[current] + graph.Cost(current, next);
-                if(!costs.ContainsKey(next) || newCosts < costs[next])
+                if(!costs.TryGetValue(next, out TCosts? value) || newCosts < value)
                 {
-                    costs[next] = newCosts;
-                    var priority = newCosts + heuristic(next, goal);
+                    value = newCosts;
+                    costs[next] = value;
+                    TCosts priority = newCosts + heuristic(next, goal);
                     from[next] = current;
                     frontier.Enqueue(next, priority);
                 }
